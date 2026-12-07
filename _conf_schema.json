@@ -47,6 +47,66 @@
     "default": "{at_user} 你的消息字数超过{threshold}字，构成刷屏，已自动禁言，发送长文本建议合并转发形式发送，如有异议或者误判请联系管理员。",
     "hint": "触发超长消息禁言后发送的消息。可用变量: {at_user}, {threshold} (字数阈值), {mute_time} (禁言时长)。"
   },
+  "enable_long_message_kick": {
+    "description": "开关：达到xx字数必定踢人",
+    "type": "bool",
+    "default": false,
+    "hint": "启用后，单条消息字数达到 long_message_kick_threshold 时，直接踢出该用户，不再经过禁言流程。"
+  },
+  "long_message_kick_threshold": {
+    "description": "必定踢人：xx字数阈值",
+    "type": "int",
+    "default": 500,
+    "hint": "单条消息字数达到此数值即必定踢人。默认 500 字。"
+  },
+  "enable_repeat_kick": {
+    "description": "开关：连续重复xx字数消息必定踢人",
+    "type": "bool",
+    "default": false,
+    "hint": "启用后，当用户连续发送相同内容且每条都达到 repeat_message_threshold 字数的消息达到 repeat_kick_count 次时，直接踢出该用户。"
+  },
+  "repeat_message_threshold": {
+    "description": "连续重复踢人：xx字数阈值",
+    "type": "int",
+    "default": 300,
+    "hint": "相同内容的连续消息字数需达到此数值才参与连续重复计数。默认 300 字。"
+  },
+  "repeat_kick_count": {
+    "description": "连续重复踢人：重复次数",
+    "type": "int",
+    "default": 3,
+    "hint": "相同内容且都达到字数的消息连续出现多少次后必定踢人。默认 3 次。"
+  },
+  "enable_consecutive_kick": {
+    "description": "开关：连续发送n次xx字数消息必定踢人",
+    "type": "bool",
+    "default": false,
+    "hint": "启用后，当用户连续发送 consecutive_kick_count 条各自都达到 consecutive_message_threshold 字数的消息时，直接踢出该用户（内容可不同）。"
+  },
+  "consecutive_message_threshold": {
+    "description": "连续发送踢人：xx字数阈值",
+    "type": "int",
+    "default": 200,
+    "hint": "连续发送的消息字数需达到此数值才计入连续计数。默认 200 字。"
+  },
+  "consecutive_kick_count": {
+    "description": "连续发送踢人：发送次数",
+    "type": "int",
+    "default": 5,
+    "hint": "连续发送多少条达到字数的消息后必定踢人。默认 5 条。"
+  },
+  "rule_kick_message": {
+    "description": "必定踢人提示语",
+    "type": "string",
+    "default": "{at_user} 你因{reason}连续刷屏，已被请出本群。",
+    "hint": "触发必定踢人规则时发送的消息。留空则不发送消息。可用变量: {at_user}, {reason} (触发原因)。"
+  },
+  "enable_recall_on_kick": {
+    "description": "开关：触发踢人后撤回该用户的消息",
+    "type": "bool",
+    "default": false,
+    "hint": "启用后，当触发踢人时，会撤回该用户在检测周期内发送的所有消息（需要机器人拥有撤回消息权限）。"
+  },
   "group_configs": {
     "description": "群级别配置",
     "type": "template_list",
@@ -108,6 +168,60 @@
             "type": "int",
             "default": 500,
             "hint": "单条消息字数超过此数值即触发禁言。默认 500 字。"
+          },
+          "enable_long_message_kick": {
+            "description": "开关：达到xx字数必定踢人",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，单条消息字数达到 long_message_kick_threshold 时，直接踢出该用户。"
+          },
+          "long_message_kick_threshold": {
+            "description": "必定踢人：xx字数阈值",
+            "type": "int",
+            "default": 500,
+            "hint": "单条消息字数达到此数值即必定踢人。默认 500 字。"
+          },
+          "enable_repeat_kick": {
+            "description": "开关：连续重复xx字数消息必定踢人",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，相同内容且都达到字数的消息连续出现多少次后必定踢人。"
+          },
+          "repeat_message_threshold": {
+            "description": "连续重复踢人：xx字数阈值",
+            "type": "int",
+            "default": 300,
+            "hint": "相同内容的连续消息字数需达到此数值才参与连续重复计数。默认 300 字。"
+          },
+          "repeat_kick_count": {
+            "description": "连续重复踢人：重复次数",
+            "type": "int",
+            "default": 3,
+            "hint": "相同内容且都达到字数的消息连续出现多少次后必定踢人。默认 3 次。"
+          },
+          "enable_consecutive_kick": {
+            "description": "开关：连续发送n次xx字数消息必定踢人",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，连续发送多少条达到字数的消息后必定踢人。"
+          },
+          "consecutive_message_threshold": {
+            "description": "连续发送踢人：xx字数阈值",
+            "type": "int",
+            "default": 200,
+            "hint": "连续发送的消息字数需达到此数值才计入连续计数。默认 200 字。"
+          },
+          "consecutive_kick_count": {
+            "description": "连续发送踢人：发送次数",
+            "type": "int",
+            "default": 5,
+            "hint": "连续发送多少条达到字数的消息后必定踢人。默认 5 条。"
+          },
+          "enable_recall_on_kick": {
+            "description": "开关：触发踢人后撤回该用户的消息",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，触发踢人时撤回该用户在检测周期内发送的所有消息。"
           }
         }
       },
@@ -167,6 +281,60 @@
             "type": "int",
             "default": 300,
             "hint": "单条消息字数超过此数值即触发禁言。默认 300 字。"
+          },
+          "enable_long_message_kick": {
+            "description": "开关：达到xx字数必定踢人",
+            "type": "bool",
+            "default": true,
+            "hint": "启用后，单条消息字数达到 long_message_kick_threshold 时，直接踢出该用户。"
+          },
+          "long_message_kick_threshold": {
+            "description": "必定踢人：xx字数阈值",
+            "type": "int",
+            "default": 300,
+            "hint": "单条消息字数达到此数值即必定踢人。默认 300 字。"
+          },
+          "enable_repeat_kick": {
+            "description": "开关：连续重复xx字数消息必定踢人",
+            "type": "bool",
+            "default": true,
+            "hint": "启用后，相同内容且都达到字数的消息连续出现多少次后必定踢人。"
+          },
+          "repeat_message_threshold": {
+            "description": "连续重复踢人：xx字数阈值",
+            "type": "int",
+            "default": 200,
+            "hint": "相同内容的连续消息字数需达到此数值才参与连续重复计数。默认 200 字。"
+          },
+          "repeat_kick_count": {
+            "description": "连续重复踢人：重复次数",
+            "type": "int",
+            "default": 3,
+            "hint": "相同内容且都达到字数的消息连续出现多少次后必定踢人。默认 3 次。"
+          },
+          "enable_consecutive_kick": {
+            "description": "开关：连续发送n次xx字数消息必定踢人",
+            "type": "bool",
+            "default": true,
+            "hint": "启用后，连续发送多少条达到字数的消息后必定踢人。"
+          },
+          "consecutive_message_threshold": {
+            "description": "连续发送踢人：xx字数阈值",
+            "type": "int",
+            "default": 150,
+            "hint": "连续发送的消息字数需达到此数值才计入连续计数。默认 150 字。"
+          },
+          "consecutive_kick_count": {
+            "description": "连续发送踢人：发送次数",
+            "type": "int",
+            "default": 4,
+            "hint": "连续发送多少条达到字数的消息后必定踢人。默认 4 条。"
+          },
+          "enable_recall_on_kick": {
+            "description": "开关：触发踢人后撤回该用户的消息",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，触发踢人时撤回该用户在检测周期内发送的所有消息。"
           }
         }
       },
@@ -226,6 +394,60 @@
             "type": "int",
             "default": 500,
             "hint": "单条消息字数超过此数值即触发禁言。默认 500 字。"
+          },
+          "enable_long_message_kick": {
+            "description": "开关：达到xx字数必定踢人",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，单条消息字数达到 long_message_kick_threshold 时，直接踢出该用户。"
+          },
+          "long_message_kick_threshold": {
+            "description": "必定踢人：xx字数阈值",
+            "type": "int",
+            "default": 500,
+            "hint": "单条消息字数达到此数值即必定踢人。默认 500 字。"
+          },
+          "enable_repeat_kick": {
+            "description": "开关：连续重复xx字数消息必定踢人",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，相同内容且都达到字数的消息连续出现多少次后必定踢人。"
+          },
+          "repeat_message_threshold": {
+            "description": "连续重复踢人：xx字数阈值",
+            "type": "int",
+            "default": 300,
+            "hint": "相同内容的连续消息字数需达到此数值才参与连续重复计数。默认 300 字。"
+          },
+          "repeat_kick_count": {
+            "description": "连续重复踢人：重复次数",
+            "type": "int",
+            "default": 3,
+            "hint": "相同内容且都达到字数的消息连续出现多少次后必定踢人。默认 3 次。"
+          },
+          "enable_consecutive_kick": {
+            "description": "开关：连续发送n次xx字数消息必定踢人",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，连续发送多少条达到字数的消息后必定踢人。"
+          },
+          "consecutive_message_threshold": {
+            "description": "连续发送踢人：xx字数阈值",
+            "type": "int",
+            "default": 200,
+            "hint": "连续发送的消息字数需达到此数值才计入连续计数。默认 200 字。"
+          },
+          "consecutive_kick_count": {
+            "description": "连续发送踢人：发送次数",
+            "type": "int",
+            "default": 5,
+            "hint": "连续发送多少条达到字数的消息后必定踢人。默认 5 条。"
+          },
+          "enable_recall_on_kick": {
+            "description": "开关：触发踢人后撤回该用户的消息",
+            "type": "bool",
+            "default": false,
+            "hint": "启用后，触发踢人时撤回该用户在检测周期内发送的所有消息。"
           }
         }
       }

@@ -51,6 +51,18 @@ class BanFloodingTheScreenPlugin(Star):
             self.long_message_threshold = self.config.get("long_message_threshold", schema_defaults.get("long_message_threshold", 500))
             self.long_message_mute_message = self.config.get("long_message_mute_message", schema_defaults.get("long_message_mute_message", "{at_user} 你的消息字数超过{threshold}字，构成刷屏，已自动禁言，发送长文本建议合并转发形式发送，如有异议或者误判请联系管理员。"))
             
+            # 必定踢人规则配置
+            self.enable_long_message_kick = self.config.get("enable_long_message_kick", schema_defaults.get("enable_long_message_kick", False))
+            self.long_message_kick_threshold = self.config.get("long_message_kick_threshold", schema_defaults.get("long_message_kick_threshold", 500))
+            self.enable_repeat_kick = self.config.get("enable_repeat_kick", schema_defaults.get("enable_repeat_kick", False))
+            self.repeat_message_threshold = self.config.get("repeat_message_threshold", schema_defaults.get("repeat_message_threshold", 300))
+            self.repeat_kick_count = self.config.get("repeat_kick_count", schema_defaults.get("repeat_kick_count", 3))
+            self.enable_consecutive_kick = self.config.get("enable_consecutive_kick", schema_defaults.get("enable_consecutive_kick", False))
+            self.consecutive_message_threshold = self.config.get("consecutive_message_threshold", schema_defaults.get("consecutive_message_threshold", 200))
+            self.consecutive_kick_count = self.config.get("consecutive_kick_count", schema_defaults.get("consecutive_kick_count", 5))
+            self.rule_kick_message = self.config.get("rule_kick_message", schema_defaults.get("rule_kick_message", "{at_user} 你因{reason}连续刷屏，已被请出本群。"))
+            self.enable_recall_on_kick = self.config.get("enable_recall_on_kick", schema_defaults.get("enable_recall_on_kick", False))
+            
             # 默认值（用于群配置的默认值）
             self.mute_time = 10
             self.enable_kick_repeat_offender = True
@@ -75,6 +87,18 @@ class BanFloodingTheScreenPlugin(Star):
             self.long_message_threshold = schema_defaults.get("long_message_threshold", 500)
             self.long_message_mute_message = schema_defaults.get("long_message_mute_message", "{at_user} 你的消息字数超过{threshold}字，构成刷屏，已自动禁言，发送长文本建议合并转发形式发送，如有异议或者误判请联系管理员。")
             
+            # 必定踢人规则配置
+            self.enable_long_message_kick = schema_defaults.get("enable_long_message_kick", False)
+            self.long_message_kick_threshold = schema_defaults.get("long_message_kick_threshold", 500)
+            self.enable_repeat_kick = schema_defaults.get("enable_repeat_kick", False)
+            self.repeat_message_threshold = schema_defaults.get("repeat_message_threshold", 300)
+            self.repeat_kick_count = schema_defaults.get("repeat_kick_count", 3)
+            self.enable_consecutive_kick = schema_defaults.get("enable_consecutive_kick", False)
+            self.consecutive_message_threshold = schema_defaults.get("consecutive_message_threshold", 200)
+            self.consecutive_kick_count = schema_defaults.get("consecutive_kick_count", 5)
+            self.rule_kick_message = schema_defaults.get("rule_kick_message", "{at_user} 你因{reason}连续刷屏，已被请出本群。")
+            self.enable_recall_on_kick = schema_defaults.get("enable_recall_on_kick", False)
+            
             # 默认值（用于群配置的默认值）
             self.mute_time = 10
             self.enable_kick_repeat_offender = True
@@ -96,6 +120,18 @@ class BanFloodingTheScreenPlugin(Star):
             self.config["long_message_threshold"] = self.long_message_threshold
             self.config["long_message_mute_message"] = self.long_message_mute_message
             
+            # 必定踢人规则配置
+            self.config["enable_long_message_kick"] = self.enable_long_message_kick
+            self.config["long_message_kick_threshold"] = self.long_message_kick_threshold
+            self.config["enable_repeat_kick"] = self.enable_repeat_kick
+            self.config["repeat_message_threshold"] = self.repeat_message_threshold
+            self.config["repeat_kick_count"] = self.repeat_kick_count
+            self.config["enable_consecutive_kick"] = self.enable_consecutive_kick
+            self.config["consecutive_message_threshold"] = self.consecutive_message_threshold
+            self.config["consecutive_kick_count"] = self.consecutive_kick_count
+            self.config["rule_kick_message"] = self.rule_kick_message
+            self.config["enable_recall_on_kick"] = self.enable_recall_on_kick
+
             # 确保 group_configs 是列表格式
             if not isinstance(self.group_configs, list):
                 # 如果是旧的字典格式，转换为新的列表格式
@@ -197,7 +233,16 @@ class BanFloodingTheScreenPlugin(Star):
             "kick_threshold": self.kick_threshold,
             "kick_delay": self.kick_delay,
             "enable_long_message_ban": self.enable_long_message_ban,
-            "long_message_threshold": self.long_message_threshold
+            "long_message_threshold": self.long_message_threshold,
+            "enable_long_message_kick": self.enable_long_message_kick,
+            "long_message_kick_threshold": self.long_message_kick_threshold,
+            "enable_repeat_kick": self.enable_repeat_kick,
+            "repeat_message_threshold": self.repeat_message_threshold,
+            "repeat_kick_count": self.repeat_kick_count,
+            "enable_consecutive_kick": self.enable_consecutive_kick,
+            "consecutive_message_threshold": self.consecutive_message_threshold,
+            "consecutive_kick_count": self.consecutive_kick_count,
+            "enable_recall_on_kick": self.enable_recall_on_kick
         }
 
     def _update_group_config(self, gid: int, updates: Dict[str, Any]):
@@ -230,7 +275,18 @@ class BanFloodingTheScreenPlugin(Star):
                 "mute_time": self.mute_time,
                 "enable_kick": self.enable_kick_repeat_offender,
                 "kick_threshold": self.kick_threshold,
-                "kick_delay": self.kick_delay
+                "kick_delay": self.kick_delay,
+                "enable_long_message_ban": self.enable_long_message_ban,
+                "long_message_threshold": self.long_message_threshold,
+                "enable_long_message_kick": self.enable_long_message_kick,
+                "long_message_kick_threshold": self.long_message_kick_threshold,
+                "enable_repeat_kick": self.enable_repeat_kick,
+                "repeat_message_threshold": self.repeat_message_threshold,
+                "repeat_kick_count": self.repeat_kick_count,
+                "enable_consecutive_kick": self.enable_consecutive_kick,
+                "consecutive_message_threshold": self.consecutive_message_threshold,
+                "consecutive_kick_count": self.consecutive_kick_count,
+                "enable_recall_on_kick": self.enable_recall_on_kick
             }
             new_config.update(updates)
             self.group_configs.append(new_config)
@@ -255,15 +311,23 @@ class BanFloodingTheScreenPlugin(Star):
         if not config.get("enabled", False):
             return
         
-        # 先检测超长消息
+        state_key = f"{gid}:{uid}"
+        flood_state = self._get_flood_state(state_key)
+        
+        # 先记录消息ID（用于触发踢人后撤回该用户的消息）
+        message_id = raw.get("message_id")
+        if message_id is not None:
+            flood_state["message_ids"].append(message_id)
+        
+        # 先检测必定踢人规则
+        if await self._handle_kick_rules(event, gid, uid, config):
+            return
+        
+        # 然后检测超长消息
         if config.get("enable_long_message_ban", False):
             await self._handle_long_message(event, gid, uid, config)
         
         # 然后检测刷屏
-        # 获取用户的刷屏状态
-        state_key = f"{gid}:{uid}"
-        flood_state = self._get_flood_state(state_key)
-        
         # 添加消息到列表
         flood_state["messages"].append(event.message_str)
         
@@ -276,6 +340,156 @@ class BanFloodingTheScreenPlugin(Star):
             # 如果没有达到阈值，设置定时器
             if not flood_state["timer"] or flood_state["timer"].cancelled():
                 flood_state["timer"] = asyncio.create_task(self._reset_flood_state(state_key))
+
+    async def _handle_kick_rules(self, event: AstrMessageEvent, gid: int, uid: str, config: Dict[str, Any]) -> bool:
+        """检查必定踢人规则
+
+        规则1: 单条消息达到 xx 字数必定踢人
+        规则2: 连续重复发送相同内容且都达到 xx 字数的消息达到 N 次必定踢人
+        规则3: 连续发送 N 条各自都达到 xx 字数的消息必定踢人（内容可不同）
+
+        返回:
+            True: 已触发踢人并处理
+            False: 未触发
+        """
+        state_key = f"{gid}:{uid}"
+        flood_state = self._get_flood_state(state_key)
+        content = (event.message_str or "").strip()
+        length = len(content)
+
+        # 规则1: 单条消息达到 xx 字数必定踢人
+        if config.get("enable_long_message_kick", self.enable_long_message_kick):
+            threshold = config.get("long_message_kick_threshold", self.long_message_kick_threshold)
+            if length >= threshold:
+                await self._kick_due_to_rule(event, gid, uid, config, "long_message", state_key)
+                return True
+
+        # 规则3: 连续发送 N 次 xx 字数消息必定踢人
+        if config.get("enable_consecutive_kick", self.enable_consecutive_kick):
+            threshold = config.get("consecutive_message_threshold", self.consecutive_message_threshold)
+            count = config.get("consecutive_kick_count", self.consecutive_kick_count)
+            if length >= threshold:
+                flood_state["consecutive_long_count"] = flood_state.get("consecutive_long_count", 0) + 1
+            else:
+                flood_state["consecutive_long_count"] = 0
+            if flood_state["consecutive_long_count"] >= count:
+                flood_state["consecutive_long_count"] = 0
+                await self._kick_due_to_rule(event, gid, uid, config, "consecutive", state_key)
+                return True
+
+        # 规则2: 连续重复发送相同内容且都达到 xx 字数的消息必定踢人
+        if config.get("enable_repeat_kick", self.enable_repeat_kick):
+            threshold = config.get("repeat_message_threshold", self.repeat_message_threshold)
+            count = config.get("repeat_kick_count", self.repeat_kick_count)
+            last = flood_state.get("last_message")
+            if content == last:
+                if length >= threshold:
+                    flood_state["repeat_count"] = flood_state.get("repeat_count", 0) + 1
+                else:
+                    flood_state["repeat_count"] = 0
+            elif length >= threshold:
+                flood_state["repeat_count"] = 1
+            else:
+                flood_state["repeat_count"] = 0
+            flood_state["last_message"] = content
+            if flood_state["repeat_count"] >= count:
+                flood_state["repeat_count"] = 0
+                await self._kick_due_to_rule(event, gid, uid, config, "repeat", state_key)
+                return True
+
+        return False
+
+    async def _kick_due_to_rule(self, event: AstrMessageEvent, gid: int, uid: str, config: Dict[str, Any], reason: str, state_key: str):
+        """根据必定踢人规则直接踢出用户"""
+        reason_labels = {
+            "long_message": "发送超长刷屏消息",
+            "repeat": "连续重复刷屏",
+            "consecutive": "连续发送多条超长消息"
+        }
+
+        # 检查机器人是否有管理员权限
+        try:
+            group_info = await event.bot.api.call_action("get_group_member_info", group_id=gid, user_id=int(event.get_self_id()))
+            bot_role = group_info.get("role")
+            if bot_role not in ["admin", "owner"]:
+                logger.warning(f"[刷屏禁言] 机器人在群 {gid} 没有管理员权限，无法踢人")
+                return
+        except Exception as e:
+            logger.error(f"[刷屏禁言] 检查机器人权限失败: {e}")
+            return
+
+        # 检查用户角色
+        try:
+            member_info = await event.bot.api.call_action("get_group_member_info", group_id=gid, user_id=int(uid))
+            user_role = member_info.get("role")
+            if user_role == "owner":
+                logger.info(f"[刷屏禁言] 用户 {uid} 是群主，跳过踢人")
+                return
+            if user_role == "admin" and bot_role != "owner":
+                logger.info(f"[刷屏禁言] 用户 {uid} 是管理员，机器人不是群主，跳过踢人")
+                return
+        except Exception as e:
+            logger.error(f"[刷屏禁言] 检查用户角色失败: {e}")
+            return
+
+        # 发送踢人提示（可选）
+        if self.rule_kick_message:
+            try:
+                at_user = f"[CQ:at,qq={uid}]"
+                message = self.rule_kick_message.format(
+                    at_user=at_user,
+                    reason=reason_labels.get(reason, reason)
+                )
+                await event.bot.api.call_action("send_group_msg", group_id=gid, message=message)
+            except Exception as e:
+                logger.error(f"[刷屏禁言] 发送踢人提示失败: {e}")
+
+        # 执行踢人
+        try:
+            await event.bot.api.call_action(
+                "set_group_kick",
+                group_id=gid,
+                user_id=int(uid),
+                reject_add_request=False
+            )
+            logger.info(f"[刷屏禁言] 已踢出用户 {uid}（{reason_labels.get(reason, reason)}）")
+        except Exception as e:
+            logger.error(f"[刷屏禁言] 踢人失败: {e}")
+            return
+
+        # 撤回该用户的所有消息（可选）
+        if config.get("enable_recall_on_kick", self.enable_recall_on_kick):
+            await self._recall_user_messages(event, gid, state_key)
+
+        # 清理该用户的刷屏状态与累计次数
+        self.flood_states.pop(state_key, None)
+        self.offense_counts.pop(state_key, None)
+
+    async def _recall_user_messages(self, event: AstrMessageEvent, gid: int, state_key: str):
+        """撤回该用户在检测周期内发送的所有消息"""
+        flood_state = self.flood_states.get(state_key)
+        if not flood_state:
+            logger.warning(f"[刷屏禁言] 撤回消息失败：未找到用户 {state_key} 的检测状态")
+            return
+
+        message_ids = [mid for mid in flood_state.get("message_ids", []) if mid is not None]
+        if not message_ids:
+            logger.info(f"[刷屏禁言] 触发撤回但未记录到该用户 {state_key} 的消息，可能是撤回权限不足或未被记录")
+            return
+
+        logger.info(f"[刷屏禁言] 尝试撤回用户 {state_key} 的消息，共 {len(message_ids)} 条")
+        recalled = 0
+        for message_id in message_ids:
+            try:
+                await event.bot.api.call_action("delete_msg", message_id=message_id)
+                recalled += 1
+            except Exception as e:
+                logger.error(f"[刷屏禁言] 撤回消息失败 (message_id={message_id}): {e}")
+
+        # 清空已撤回的消息记录，避免重复撤回
+        flood_state["message_ids"] = []
+        logger.info(f"[刷屏禁言] 撤回完成，成功 {recalled} 条，失败 {len(message_ids) - recalled} 条")
+
 
     async def _handle_long_message(self, event: AstrMessageEvent, gid: int, uid: str, config: Dict[str, Any]):
         """处理超长消息事件"""
@@ -475,6 +689,12 @@ class BanFloodingTheScreenPlugin(Star):
             
             # 清除累计次数
             state_key = f"{gid}:{uid}"
+            
+            # 撤回该用户的所有消息（可选）
+            recall_config = self._get_group_config(gid)
+            if recall_config.get("enable_recall_on_kick", self.enable_recall_on_kick):
+                await self._recall_user_messages(event, gid, state_key)
+            
             self.offense_counts.pop(state_key, None)
             try:
                 await self.delete_kv_data(state_key)
@@ -508,6 +728,7 @@ class BanFloodingTheScreenPlugin(Star):
         if state_key not in self.flood_states:
             self.flood_states[state_key] = {
                 "messages": [],
+                "message_ids": [],  # 记录该用户的消息ID，用于触发踢人后撤回消息
                 "timer": None,
                 "is_handling_flood": False,  # 标记是否正在处理刷屏禁言
                 "delete": lambda: self.flood_states.pop(state_key, None)
