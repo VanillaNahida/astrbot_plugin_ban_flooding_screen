@@ -4,19 +4,13 @@ import os
 import re
 from typing import Dict, Any, Optional
 
-from astrbot.api import logger
+from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import filter, AstrMessageEvent
-from astrbot.api.star import Context, Star, register
+from astrbot.api.star import Context, Star
 
 
-@register(
-    "ban_flooding_the_screen",
-    "香草味的纳西妲喵（VanillaNahida）",
-    "刷屏禁言插件",
-    "1.0.2"
-)
 class BanFloodingTheScreenPlugin(Star):
-    def __init__(self, context: Context, config: dict = None):
+    def __init__(self, context: Context, config: AstrBotConfig | None = None):
         super().__init__(context)
         self.context = context
         self.config = config or {}
